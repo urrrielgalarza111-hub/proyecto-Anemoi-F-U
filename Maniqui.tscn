@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://vdw1m26e4q1i"]
+
+[ext_resource type="Script" uid="uid://dsqa6hgme4ocr" path="res://maniqui.gd" id="1_0lng3"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_57qmd"]
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_g4v7s"]
+material = SubResource("StandardMaterial3D_57qmd")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yf5fn"]
+
+[node name="Maniqui" type="CharacterBody3D" unique_id=214127276]
+script = ExtResource("1_0lng3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=110451181]
+mesh = SubResource("CapsuleMesh_g4v7s")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1757496669]
+shape = SubResource("CapsuleShape3D_yf5fn")

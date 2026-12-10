@@ -1,4 +1,3 @@
-
 extends CharacterBody3D
 
 @export var velocidad: float = 13.0
@@ -102,6 +101,9 @@ extends CharacterBody3D
 @export var multiplicador_frecuencia_shake_picada: float = 1.4
 @export var multiplicador_duracion_shake_picada: float = 1.4
 
+@export_group("Aterrizaje")
+@export_range(0.0, 1.0, 0.05) var multiplicador_velocidad_aterrizaje: float = 0.40
+
 @export_group("FOV Dinámico")
 @export var fov_extra_dash: float = 20.0
 @export var velocidad_cambio_fov: float = 10.0
@@ -161,11 +163,9 @@ var inclinacion_camara_objetivo: float = 0.0
 
 var inclinacion_pivoteo_actual: float = 0.0
 
-# Variables de la picada.
 var picada_activa: bool = false
 var tiempo_segunda_pulsacion_picada: float = 0.0
 
-# Variables del shake de caída.
 var posicion_base_camara: Vector3 = Vector3.ZERO
 var altura_maxima_caida: float = 0.0
 var tiempo_shake_caida: float = 0.0
@@ -227,10 +227,7 @@ func _obtener_intensidad_visual_bunny_hop() -> float:
 
 func _actualizar_efecto_bunny_hop(delta: float) -> void:
 	var intensidad_objetivo := _obtener_intensidad_visual_bunny_hop()
-
-	var suavizado := 1.0 - exp(
-		-velocidad_cambio_efectos_bunny_hop * delta
-	)
+	var suavizado := 1.0 - exp(-velocidad_cambio_efectos_bunny_hop * delta)
 
 	intensidad_visual_bunny_hop = lerpf(
 		intensidad_visual_bunny_hop,
@@ -254,27 +251,15 @@ func _actualizar_fov(delta: float) -> void:
 	var objetivo_fov := fov_base + fov_extra_dash * intensidad_fov
 	var suavizado := 1.0 - exp(-velocidad_cambio_fov * delta)
 
-	camara_3d.fov = lerpf(
-		camara_3d.fov,
-		objetivo_fov,
-		suavizado
-	)
+	camara_3d.fov = lerpf(camara_3d.fov, objetivo_fov, suavizado)
 
 
 func _actualizar_shake_caida(delta: float) -> void:
 	if tiempo_shake_caida > 0.0:
-		tiempo_shake_caida = maxf(
-			tiempo_shake_caida - delta,
-			0.0
-		)
-
+		tiempo_shake_caida = maxf(tiempo_shake_caida - delta, 0.0)
 		fase_shake_caida += delta * frecuencia_actual_shake
 
-		var progreso := tiempo_shake_caida / maxf(
-			duracion_shake_caida,
-			0.01
-		)
-
+		var progreso := tiempo_shake_caida / maxf(duracion_shake_caida, 0.01)
 		var envolvente := progreso * progreso
 
 		var desplazamiento := Vector3(
@@ -311,10 +296,7 @@ func _iniciar_shake_caida(
 		1.0
 	)
 
-	intensidad_actual_shake = intensidad_shake_caida * (
-		0.65 + progreso * 0.75
-	)
-
+	intensidad_actual_shake = intensidad_shake_caida * (0.65 + progreso * 0.75)
 	frecuencia_actual_shake = frecuencia_shake_caida
 	tiempo_shake_caida = duracion_shake_caida
 
@@ -327,19 +309,13 @@ func _iniciar_shake_caida(
 
 
 func _actualizar_inclinacion_camara(delta: float) -> void:
-	var objetivo_final := (
-		inclinacion_camara_objetivo
-		+ inclinacion_pivoteo_actual
-	)
-
+	var objetivo_final := inclinacion_camara_objetivo + inclinacion_pivoteo_actual
 	var velocidad_suavizado := suavizado_inclinacion_wallrun
 
 	if absf(inclinacion_pivoteo_actual) > deg_to_rad(0.05):
 		velocidad_suavizado = suavizado_pivoteo_movimiento
 
-	var suavizado := 1.0 - exp(
-		-velocidad_suavizado * delta
-	)
+	var suavizado := 1.0 - exp(-velocidad_suavizado * delta)
 
 	camara_3d.rotation.z = lerp_angle(
 		camara_3d.rotation.z,
@@ -350,13 +326,9 @@ func _actualizar_inclinacion_camara(delta: float) -> void:
 
 func _procesar_pivoteo_movimiento() -> void:
 	if Input.is_action_pressed("Mover_derecha"):
-		inclinacion_pivoteo_actual = -deg_to_rad(
-			inclinacion_pivoteo_movimiento
-		)
+		inclinacion_pivoteo_actual = -deg_to_rad(inclinacion_pivoteo_movimiento)
 	elif Input.is_action_pressed("Mover_izquierda"):
-		inclinacion_pivoteo_actual = deg_to_rad(
-			inclinacion_pivoteo_movimiento
-		)
+		inclinacion_pivoteo_actual = deg_to_rad(inclinacion_pivoteo_movimiento)
 	else:
 		inclinacion_pivoteo_actual = 0.0
 
@@ -411,11 +383,8 @@ func _iniciar_picada() -> void:
 		return
 
 	picada_activa = true
-
-	# Impulso vertical inmediato hacia el suelo.
 	velocity.y = -velocidad_picada
 
-	# La picada interrumpe las mecánicas de adherencia a paredes.
 	_soltar_pared(false)
 	_detener_wallrun(false)
 
@@ -427,7 +396,6 @@ func _iniciar_picada() -> void:
 	salto_vertical_activo = false
 	tiempo_salto_mantenido_restante = 0.0
 
-	# Si se inicia durante un Dash, lo termina.
 	if esta_dasheando:
 		esta_dasheando = false
 
@@ -466,11 +434,7 @@ func _obtener_direccion_salto_pared(desde_wallrun: bool = false) -> Vector3:
 			lateral.y = 0.0
 			lateral = lateral.normalized()
 
-			impulso += (
-				lateral
-				* direccion_lateral
-				* fuerza_direccional
-			)
+			impulso += lateral * direccion_lateral * fuerza_direccional
 
 	return impulso
 
@@ -511,9 +475,7 @@ func _ejecutar_salto_pared() -> void:
 	atraccion_pared_activa = false
 	altura_inicio_salto_pared = global_position.y
 
-	var altura_maxima := (
-		fuerza_salto_pared * fuerza_salto_pared
-	) / (2.0 * maxf(gravedad, 0.01))
+	var altura_maxima := (fuerza_salto_pared * fuerza_salto_pared) / (2.0 * maxf(gravedad, 0.01))
 
 	var porcentaje_activacion := (
 		porcentaje_inicio_atraccion_pared
@@ -521,17 +483,13 @@ func _ejecutar_salto_pared() -> void:
 		else 0.30
 	)
 
-	altura_activacion_atraccion = (
-		altura_maxima * porcentaje_activacion
-	)
+	altura_activacion_atraccion = altura_maxima * porcentaje_activacion
 
 	if salto_desde_wallrun:
 		velocity.x *= multiplicador_velocidad_salida_wallrun
 		velocity.z *= multiplicador_velocidad_salida_wallrun
 
-	var impulso_pared := _obtener_direccion_salto_pared(
-		salto_desde_wallrun
-	)
+	var impulso_pared := _obtener_direccion_salto_pared(salto_desde_wallrun)
 
 	velocity.x += impulso_pared.x
 	velocity.z += impulso_pared.z
@@ -701,7 +659,6 @@ func _procesar_wallrun(delta: float, direccion: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# DETECTAR LA DOBLE PULSACIÓN DE ESPACIO EN EL AIRE.
 	if tiempo_segunda_pulsacion_picada > 0.0:
 		tiempo_segunda_pulsacion_picada = maxf(
 			tiempo_segunda_pulsacion_picada - delta,
@@ -717,7 +674,6 @@ func _physics_process(delta: float) -> void:
 		else:
 			tiempo_segunda_pulsacion_picada = ventana_doble_pulsacion_picada
 
-	# BUFFER DEL SALTO DESDE EL SUELO.
 	if Input.is_action_just_pressed("Saltar"):
 		buffer_salto_suelo_restante = tiempo_buffer_salto_suelo
 	elif buffer_salto_suelo_restante > 0.0:
@@ -726,7 +682,6 @@ func _physics_process(delta: float) -> void:
 			0.0
 		)
 
-	# VENTANA DEL BUNNY HOP.
 	if tiempo_bunny_hop_restante > 0.0:
 		tiempo_bunny_hop_restante = maxf(
 			tiempo_bunny_hop_restante - delta,
@@ -736,7 +691,6 @@ func _physics_process(delta: float) -> void:
 		if tiempo_bunny_hop_restante <= 0.0:
 			contador_bunny_hop = 0
 
-	# BUFFER DE SALTO DE PARED.
 	if Input.is_action_just_pressed("Saltar"):
 		buffer_salto_pared_restante = tiempo_buffer_salto_pared
 	elif buffer_salto_pared_restante > 0.0:
@@ -745,7 +699,6 @@ func _physics_process(delta: float) -> void:
 			0.0
 		)
 
-	# RESTABLECER ESTADO AL TOCAR EL SUELO.
 	if is_on_floor():
 		puede_dash_aire = true
 		saltos_pared_restantes = max_saltos_pared
@@ -785,7 +738,6 @@ func _physics_process(delta: float) -> void:
 	elif pared_agotada and not is_on_wall():
 		pared_agotada = false
 
-	# DIRECCIÓN DE MOVIMIENTO.
 	var direccion := Vector3.ZERO
 
 	if Input.is_action_pressed("Mover_adelante"):
@@ -799,7 +751,6 @@ func _physics_process(delta: float) -> void:
 
 	direccion = direccion.normalized()
 
-	# SALTO NORMAL Y BUNNY HOP CON BUFFER.
 	if buffer_salto_suelo_restante > 0.0 and is_on_floor():
 		var rapidez_antes_del_salto := Vector3(
 			velocity.x,
@@ -844,7 +795,6 @@ func _physics_process(delta: float) -> void:
 		direccion_atraccion_pared = Vector3.ZERO
 		atraccion_salto_desde_wallrun = false
 
-	# DASH.
 	if Input.is_action_just_pressed("Dash") and not esta_dasheando and tiempo_cooldown_dash <= 0.0 and not picada_activa:
 		var puede_usar := (
 			(is_on_floor() and tiempo_cooldown_dash_tierra <= 0.0)
@@ -907,7 +857,6 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direccion_dash.x * velocidad_dash_actual
 			velocity.z = direccion_dash.z * velocidad_dash_actual
 
-	# MOVIMIENTO DURANTE EL DASH.
 	if esta_dasheando:
 		tiempo_dash_restante -= delta
 
@@ -933,11 +882,9 @@ func _physics_process(delta: float) -> void:
 
 	else:
 		if picada_activa:
-			# La picada mantiene el impulso horizontal existente.
 			pass
 
 		else:
-			# ACTIVACIÓN DEL WALL RUN.
 			if not haciendo_wallrun and _puede_iniciar_wallrun(direccion):
 				_iniciar_wallrun()
 
@@ -945,7 +892,6 @@ func _physics_process(delta: float) -> void:
 				_procesar_wallrun(delta, direccion)
 
 			else:
-				# DETECCIÓN DE PARED Y ADHESIÓN VOLUNTARIA EXISTENTE.
 				if (
 					_es_pared_vertical()
 					and habilitado_enganche_pared
@@ -979,7 +925,6 @@ func _physics_process(delta: float) -> void:
 					en_pared = false
 					tiempo_en_pared = 0.0
 
-				# SALTO Y DESLIZAMIENTO DE PARED.
 				if en_pared:
 					var duracion_total := maxf(tiempo_adherencia_pared, 0.01)
 					var duracion_fase := duracion_total / 3.0
@@ -1006,7 +951,6 @@ func _physics_process(delta: float) -> void:
 							velocity.z += normal_pared_actual.z * 2.5
 
 				else:
-					# MOVIMIENTO NORMAL CON BONIFICACIÓN DE BUNNY HOP.
 					var velocidad_actual := (
 						velocidad * _obtener_multiplicador_bunny_hop()
 					)
@@ -1112,7 +1056,6 @@ func _physics_process(delta: float) -> void:
 						velocity.x = velocidad_horizontal_actual.x
 						velocity.z = velocidad_horizontal_actual.z
 
-					# SALTO CON DISTANCIA VARIABLE MÁS CONTROLADA.
 					if not is_on_floor():
 						var gravedad_actual := gravedad
 
@@ -1151,7 +1094,6 @@ func _physics_process(delta: float) -> void:
 
 						velocity.y -= gravedad_actual * delta
 
-	# ACTIVAR LA SEGUNDA FASE AL ALCANZAR EL PORCENTAJE DE ALTURA.
 	if atraccion_pared_pendiente and not picada_activa:
 		var altura_actual := global_position.y - altura_inicio_salto_pared
 
@@ -1159,7 +1101,6 @@ func _physics_process(delta: float) -> void:
 			atraccion_pared_pendiente = false
 			atraccion_pared_activa = true
 
-	# ATRACCIÓN HACIA LA MISMA PARED DESDE LA QUE SALTASTE.
 	if atraccion_pared_activa and not picada_activa:
 		if velocity.y > 0.0:
 			var direccion_atraccion := direccion_atraccion_pared
@@ -1185,17 +1126,14 @@ func _physics_process(delta: float) -> void:
 		else:
 			atraccion_pared_activa = false
 
-	# LA PICADA IMPONE SU VELOCIDAD VERTICAL.
 	if picada_activa:
 		velocity.y = -velocidad_picada
 
-	# ACTUALIZAR EL PIVOTEO.
 	_procesar_pivoteo_movimiento()
 
 	var estaba_en_suelo := is_on_floor()
 	move_and_slide()
 
-	# DETECTAR CAÍDAS Y ATERRIZAJES.
 	if estaba_en_suelo and not is_on_floor():
 		altura_maxima_caida = global_position.y
 
@@ -1213,7 +1151,10 @@ func _physics_process(delta: float) -> void:
 			picada_activa
 		)
 
-		# La picada termina al tocar el suelo.
+		# Reducir el deslizamiento horizontal al aterrizar.
+		velocity.x *= multiplicador_velocidad_aterrizaje
+		velocity.z *= multiplicador_velocidad_aterrizaje
+
 		picada_activa = false
 		tiempo_segunda_pulsacion_picada = 0.0
 

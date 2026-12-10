@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://blv5sq6134lyp" path="res://texture_12.png" id="2_5twqj"]
 [ext_resource type="Shader" uid="uid://f456f7kx33i4" path="res://lineas_dash.gdshader" id="3_jet0j"]
 [ext_resource type="Script" uid="uid://bgang5ygp4vj8" path="res://efecto_dash.gd" id="3_rnrx8"]
+[ext_resource type="PackedScene" uid="uid://vdw1m26e4q1i" path="res://Maniqui.tscn" id="7_abrak"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mvlbn"]
 
@@ -131,6 +132,10 @@ material = SubResource("StandardMaterial3D_hd237")
 
 [node name="judador" parent="SubViewportContainer/SubViewport" unique_id=1380430270 instance=ExtResource("1_wcbw0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5550804, -0.41785312, -13.206016)
+
+[node name="Maniqui" parent="SubViewportContainer/SubViewport" unique_id=214127276 node_paths=PackedStringArray("jugador") instance=ExtResource("7_abrak")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.899658, 0.5901489, 39.864746)
+jugador = NodePath("../judador")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=999130338]
 environment = SubResource("Environment_g4v7s")
