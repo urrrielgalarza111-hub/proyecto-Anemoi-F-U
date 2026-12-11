@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bnqwlp15s6aag"]
+
+[ext_resource type="Script" uid="uid://d0qofjpj0aqk2" path="res://Bullet.gd" id="1_y6hxe"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a353c"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a76q8"]
+albedo_color = Color(0, 0.3644003, 0.83031285, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y6hxe"]
+material = SubResource("StandardMaterial3D_a76q8")
+
+[node name="habilidad" type="CharacterBody3D" unique_id=413402401]
+script = ExtResource("1_y6hxe")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=844539600]
+shape = SubResource("BoxShape3D_a353c")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1069735783]
+mesh = SubResource("BoxMesh_y6hxe")

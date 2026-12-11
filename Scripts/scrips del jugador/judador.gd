@@ -1,3 +1,4 @@
+
 extends CharacterBody3D
 
 @export var velocidad: float = 13.0
@@ -7,6 +8,10 @@ extends CharacterBody3D
 @export var fuerza_salto: float = 10.0
 @export var multiplicador_caida: float = 1.8
 @export var sensivilidad_mause: float = 0.0015
+
+@export_group("Disparo")
+@export var bullet: PackedScene
+@export var velocidad_bala: float = 40.0
 
 @export_group("Bunny Hop")
 @export var ventana_bunny_hop: float = 0.20
@@ -185,6 +190,11 @@ func _ready() -> void:
 		efecto_dash.call("establecer_intensidad_bunny_hop", 0.0)
 
 
+func shoot() -> void:
+	if bullet == null:
+		push_warning("No asignaste la escena de la bala en el Inspector.")
+		return
+
 func _obtener_multiplicador_bunny_hop() -> float:
 	var rapidez_horizontal := Vector3(velocity.x, 0.0, velocity.z).length()
 
@@ -236,10 +246,7 @@ func _actualizar_efecto_bunny_hop(delta: float) -> void:
 	)
 
 	if is_instance_valid(efecto_dash):
-		efecto_dash.call(
-			"establecer_intensidad_bunny_hop",
-			intensidad_visual_bunny_hop
-		)
+		efecto_dash.call("establecer_intensidad_bunny_hop", intensidad_visual_bunny_hop)
 
 
 func _actualizar_fov(delta: float) -> void:
@@ -268,27 +275,18 @@ func _actualizar_shake_caida(delta: float) -> void:
 			sin(fase_shake_caida * 1.2)
 		)
 
-		camara_3d.position = (
-			posicion_base_camara
-			+ desplazamiento * intensidad_actual_shake * envolvente
-		)
+		camara_3d.position = posicion_base_camara + desplazamiento * intensidad_actual_shake * envolvente
 	else:
 		camara_3d.position = posicion_base_camara
 		intensidad_actual_shake = 0.0
 		frecuencia_actual_shake = 0.0
 
 
-func _iniciar_shake_caida(
-	altura_caida: float,
-	impacto_picada: bool = false
-) -> void:
+func _iniciar_shake_caida(altura_caida: float, impacto_picada: bool = false) -> void:
 	if altura_caida < altura_minima_shake_caida and not impacto_picada:
 		return
 
-	var rango_altura := maxf(
-		altura_maxima_shake_caida - altura_minima_shake_caida,
-		0.01
-	)
+	var rango_altura := maxf(altura_maxima_shake_caida - altura_minima_shake_caida, 0.01)
 
 	var progreso := clampf(
 		(altura_caida - altura_minima_shake_caida) / rango_altura,
@@ -317,11 +315,7 @@ func _actualizar_inclinacion_camara(delta: float) -> void:
 
 	var suavizado := 1.0 - exp(-velocidad_suavizado * delta)
 
-	camara_3d.rotation.z = lerp_angle(
-		camara_3d.rotation.z,
-		objetivo_final,
-		suavizado
-	)
+	camara_3d.rotation.z = lerp_angle(camara_3d.rotation.z, objetivo_final, suavizado)
 
 
 func _procesar_pivoteo_movimiento() -> void:
@@ -350,6 +344,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F:
+			shoot()
 
 
 func _es_pared_vertical() -> bool:
@@ -477,11 +475,7 @@ func _ejecutar_salto_pared() -> void:
 
 	var altura_maxima := (fuerza_salto_pared * fuerza_salto_pared) / (2.0 * maxf(gravedad, 0.01))
 
-	var porcentaje_activacion := (
-		porcentaje_inicio_atraccion_pared
-		if salto_desde_wallrun
-		else 0.30
-	)
+	var porcentaje_activacion := porcentaje_inicio_atraccion_pared if salto_desde_wallrun else 0.30
 
 	altura_activacion_atraccion = altura_maxima * porcentaje_activacion
 
@@ -519,17 +513,9 @@ func _obtener_multiplicador_atraccion_pared(direccion_atraccion: Vector3) -> flo
 
 	var distancia_pared := origen_rayo.distance_to(resultado.position)
 
-	var progreso := clampf(
-		(distancia_pared - distancia_contacto) / rango_reduccion,
-		0.0,
-		1.0
-	)
+	var progreso := clampf((distancia_pared - distancia_contacto) / rango_reduccion, 0.0, 1.0)
 
-	return lerpf(
-		porcentaje_fuerza_atraccion_al_tocar_pared,
-		1.0,
-		progreso
-	)
+	return lerpf(porcentaje_fuerza_atraccion_al_tocar_pared, 1.0, progreso)
 
 
 func _puede_iniciar_wallrun(direccion: Vector3) -> bool:
@@ -545,10 +531,7 @@ func _puede_iniciar_wallrun(direccion: Vector3) -> bool:
 	if not Input.is_action_pressed("Mover_adelante"):
 		return false
 
-	var movimiento_lateral := (
-		Input.is_action_pressed("Mover_derecha")
-		or Input.is_action_pressed("Mover_izquierda")
-	)
+	var movimiento_lateral := Input.is_action_pressed("Mover_derecha") or Input.is_action_pressed("Mover_izquierda")
 
 	if not movimiento_lateral:
 		return false
@@ -585,9 +568,7 @@ func _iniciar_wallrun() -> void:
 
 	var normal_local_x := normal_wallrun.dot(transform.basis.x)
 
-	inclinacion_camara_objetivo = (
-		signf(normal_local_x) * deg_to_rad(inclinacion_camara_wallrun)
-	)
+	inclinacion_camara_objetivo = signf(normal_local_x) * deg_to_rad(inclinacion_camara_wallrun)
 
 
 func _procesar_wallrun(delta: float, direccion: Vector3) -> void:
@@ -607,9 +588,7 @@ func _procesar_wallrun(delta: float, direccion: Vector3) -> void:
 
 	var normal_local_x := normal_wallrun.dot(transform.basis.x)
 
-	inclinacion_camara_objetivo = (
-		signf(normal_local_x) * deg_to_rad(inclinacion_camara_wallrun)
-	)
+	inclinacion_camara_objetivo = signf(normal_local_x) * deg_to_rad(inclinacion_camara_wallrun)
 
 	if buffer_salto_pared_restante > 0.0:
 		_ejecutar_salto_pared()
@@ -643,10 +622,7 @@ func _procesar_wallrun(delta: float, direccion: Vector3) -> void:
 		if tangente.dot(velocidad_horizontal_actual) < 0.0:
 			tangente = -tangente
 
-	var rapidez := maxf(
-		velocidad_horizontal_actual.length(),
-		velocidad_minima_wallrun
-	)
+	var rapidez := maxf(velocidad_horizontal_actual.length(), velocidad_minima_wallrun)
 
 	velocity.x = tangente.x * rapidez
 	velocity.z = tangente.z * rapidez
@@ -660,10 +636,7 @@ func _procesar_wallrun(delta: float, direccion: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	if tiempo_segunda_pulsacion_picada > 0.0:
-		tiempo_segunda_pulsacion_picada = maxf(
-			tiempo_segunda_pulsacion_picada - delta,
-			0.0
-		)
+		tiempo_segunda_pulsacion_picada = maxf(tiempo_segunda_pulsacion_picada - delta, 0.0)
 
 	if is_on_floor():
 		tiempo_segunda_pulsacion_picada = 0.0
@@ -677,16 +650,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("Saltar"):
 		buffer_salto_suelo_restante = tiempo_buffer_salto_suelo
 	elif buffer_salto_suelo_restante > 0.0:
-		buffer_salto_suelo_restante = maxf(
-			buffer_salto_suelo_restante - delta,
-			0.0
-		)
+		buffer_salto_suelo_restante = maxf(buffer_salto_suelo_restante - delta, 0.0)
 
 	if tiempo_bunny_hop_restante > 0.0:
-		tiempo_bunny_hop_restante = maxf(
-			tiempo_bunny_hop_restante - delta,
-			0.0
-		)
+		tiempo_bunny_hop_restante = maxf(tiempo_bunny_hop_restante - delta, 0.0)
 
 		if tiempo_bunny_hop_restante <= 0.0:
 			contador_bunny_hop = 0
@@ -694,10 +661,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("Saltar"):
 		buffer_salto_pared_restante = tiempo_buffer_salto_pared
 	elif buffer_salto_pared_restante > 0.0:
-		buffer_salto_pared_restante = maxf(
-			buffer_salto_pared_restante - delta,
-			0.0
-		)
+		buffer_salto_pared_restante = maxf(buffer_salto_pared_restante - delta, 0.0)
 
 	if is_on_floor():
 		puede_dash_aire = true
@@ -731,10 +695,7 @@ func _physics_process(delta: float) -> void:
 		tiempo_cooldown_dash_tierra -= delta
 
 	if tiempo_gracia_pared_restante > 0.0:
-		tiempo_gracia_pared_restante = maxf(
-			tiempo_gracia_pared_restante - delta,
-			0.0
-		)
+		tiempo_gracia_pared_restante = maxf(tiempo_gracia_pared_restante - delta, 0.0)
 	elif pared_agotada and not is_on_wall():
 		pared_agotada = false
 
@@ -752,18 +713,11 @@ func _physics_process(delta: float) -> void:
 	direccion = direccion.normalized()
 
 	if buffer_salto_suelo_restante > 0.0 and is_on_floor():
-		var rapidez_antes_del_salto := Vector3(
-			velocity.x,
-			0.0,
-			velocity.z
-		).length()
+		var rapidez_antes_del_salto := Vector3(velocity.x, 0.0, velocity.z).length()
 
 		if rapidez_antes_del_salto >= 1.0:
 			if tiempo_bunny_hop_restante > 0.0 and contador_bunny_hop > 0:
-				contador_bunny_hop = mini(
-					contador_bunny_hop + 1,
-					max_saltos_bunny_hop
-				)
+				contador_bunny_hop = mini(contador_bunny_hop + 1, max_saltos_bunny_hop)
 			else:
 				contador_bunny_hop = 1
 		else:
@@ -837,12 +791,7 @@ func _physics_process(delta: float) -> void:
 				desplazamiento_tunel.x = signf(direccion_local_dash.x) * 0.17
 
 			if is_instance_valid(efecto_dash):
-				efecto_dash.call(
-					"establecer_direccion_dash",
-					dash_lateral,
-					desplazamiento_tunel,
-					dash_side
-				)
+				efecto_dash.call("establecer_direccion_dash", dash_lateral, desplazamiento_tunel, dash_side)
 				efecto_dash.call("activar_efecto", 0.4)
 
 			vino_de_dash = true
@@ -850,9 +799,7 @@ func _physics_process(delta: float) -> void:
 			tiempo_cooldown_dash = cooldown_dash
 			direccion_dash = dir_impulso
 
-			var velocidad_dash_actual := (
-				velocidad_dash_aereo if dash_es_aereo else velocidad_dash
-			)
+			var velocidad_dash_actual := velocidad_dash_aereo if dash_es_aereo else velocidad_dash
 
 			velocity.x = direccion_dash.x * velocidad_dash_actual
 			velocity.z = direccion_dash.z * velocidad_dash_actual
@@ -860,9 +807,7 @@ func _physics_process(delta: float) -> void:
 	if esta_dasheando:
 		tiempo_dash_restante -= delta
 
-		var velocidad_dash_actual := (
-			velocidad_dash_aereo if dash_es_aereo else velocidad_dash
-		)
+		var velocidad_dash_actual := velocidad_dash_aereo if dash_es_aereo else velocidad_dash
 
 		velocity.x = direccion_dash.x * velocidad_dash_actual
 		velocity.z = direccion_dash.z * velocidad_dash_actual
@@ -883,14 +828,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		if picada_activa:
 			pass
-
 		else:
 			if not haciendo_wallrun and _puede_iniciar_wallrun(direccion):
 				_iniciar_wallrun()
 
 			if haciendo_wallrun:
 				_procesar_wallrun(delta, direccion)
-
 			else:
 				if (
 					_es_pared_vertical()
@@ -901,11 +844,7 @@ func _physics_process(delta: float) -> void:
 					and not picada_activa
 				):
 					var normal_detectada := get_wall_normal()
-					var normal_horizontal := Vector3(
-						normal_detectada.x,
-						0.0,
-						normal_detectada.z
-					).normalized()
+					var normal_horizontal := Vector3(normal_detectada.x, 0.0, normal_detectada.z).normalized()
 
 					normal_pared_actual = normal_detectada
 					var direccion_hacia_pared := direccion.dot(-normal_horizontal)
@@ -949,35 +888,20 @@ func _physics_process(delta: float) -> void:
 							velocity.y = -velocidad_deslizamiento_pared
 							velocity.x += normal_pared_actual.x * 2.5
 							velocity.z += normal_pared_actual.z * 2.5
-
 				else:
-					var velocidad_actual := (
-						velocidad * _obtener_multiplicador_bunny_hop()
-					)
+					var velocidad_actual := velocidad * _obtener_multiplicador_bunny_hop()
 
-					var velocidad_horizontal := Vector3(
-						velocity.x,
-						0.0,
-						velocity.z
-					).length()
+					var velocidad_horizontal := Vector3(velocity.x, 0.0, velocity.z).length()
 
 					if velocidad_horizontal <= velocidad_actual:
 						vino_de_dash = false
 
-					var freno_post_dash := (
-						desaceleracion_post_dash_suelo
-						if is_on_floor()
-						else desaceleracion_post_dash
-					)
+					var freno_post_dash := desaceleracion_post_dash_suelo if is_on_floor() else desaceleracion_post_dash
 
 					var freno_actual := (
 						freno_post_dash
 						if vino_de_dash
-						else (
-							desaceleracion_suelo
-							if is_on_floor()
-							else desaceleracion_aire
-						)
+						else (desaceleracion_suelo if is_on_floor() else desaceleracion_aire)
 					)
 
 					if is_on_floor():
@@ -994,25 +918,12 @@ func _physics_process(delta: float) -> void:
 							tiempo_presion_movimiento = 0.0
 							direccion_aceleracion_anterior = Vector3.ZERO
 
-						var duracion_aceleracion := maxf(
-							tiempo_aceleracion_movimiento,
-							0.01
-						)
-
-						var progreso_aceleracion := clampf(
-							tiempo_presion_movimiento / duracion_aceleracion,
-							0.0,
-							1.0
-						)
-
+						var duracion_aceleracion := maxf(tiempo_aceleracion_movimiento, 0.01)
+						var progreso_aceleracion := clampf(tiempo_presion_movimiento / duracion_aceleracion, 0.0, 1.0)
 						var velocidad_progresiva := velocidad_actual * progreso_aceleracion
 						var velocidad_objetivo := direccion * velocidad_progresiva
 
-						var velocidad_horizontal_actual := Vector3(
-							velocity.x,
-							0.0,
-							velocity.z
-						)
+						var velocidad_horizontal_actual := Vector3(velocity.x, 0.0, velocity.z)
 
 						if direccion != Vector3.ZERO:
 							var aceleracion_actual := aceleracion_cambio_direccion_suelo
@@ -1032,13 +943,8 @@ func _physics_process(delta: float) -> void:
 
 						velocity.x = velocidad_horizontal_actual.x
 						velocity.z = velocidad_horizontal_actual.z
-
 					else:
-						var velocidad_horizontal_actual := Vector3(
-							velocity.x,
-							0.0,
-							velocity.z
-						)
+						var velocidad_horizontal_actual := Vector3(velocity.x, 0.0, velocity.z)
 
 						if direccion != Vector3.ZERO:
 							var velocidad_objetivo := direccion * velocidad_actual
@@ -1061,29 +967,14 @@ func _physics_process(delta: float) -> void:
 
 						if velocity.y > 0.0:
 							if salto_vertical_activo:
-								if (
-									Input.is_action_pressed("Saltar")
-									and tiempo_salto_mantenido_restante > 0.0
-								):
-									tiempo_salto_mantenido_restante = maxf(
-										tiempo_salto_mantenido_restante - delta,
-										0.0
-									)
+								if Input.is_action_pressed("Saltar") and tiempo_salto_mantenido_restante > 0.0:
+									tiempo_salto_mantenido_restante = maxf(tiempo_salto_mantenido_restante - delta, 0.0)
 
 									gravedad_actual *= multiplicador_gravedad_subida
 
 									if direccion.length_squared() > 0.001:
-										velocity.x += (
-											direccion.x
-											* aceleracion_horizontal_salto
-											* delta
-										)
-
-										velocity.z += (
-											direccion.z
-											* aceleracion_horizontal_salto
-											* delta
-										)
+										velocity.x += direccion.x * aceleracion_horizontal_salto * delta
+										velocity.z += direccion.z * aceleracion_horizontal_salto * delta
 								else:
 									tiempo_salto_mantenido_restante = 0.0
 									gravedad_actual *= multiplicador_gravedad_salto_corto
@@ -1109,16 +1000,9 @@ func _physics_process(delta: float) -> void:
 			if direccion_atraccion.length_squared() > 0.001:
 				direccion_atraccion = direccion_atraccion.normalized()
 
-				var multiplicador := _obtener_multiplicador_atraccion_pared(
-					direccion_atraccion
-				)
+				var multiplicador := _obtener_multiplicador_atraccion_pared(direccion_atraccion)
 
-				var fuerza_base := (
-					fuerza_atraccion_pared
-					if atraccion_salto_desde_wallrun
-					else empuje_lateral_pared
-				)
-
+				var fuerza_base := fuerza_atraccion_pared if atraccion_salto_desde_wallrun else empuje_lateral_pared
 				var fuerza_actual := fuerza_base * multiplicador
 
 				velocity.x += direccion_atraccion.x * fuerza_actual * delta
@@ -1136,22 +1020,13 @@ func _physics_process(delta: float) -> void:
 
 	if estaba_en_suelo and not is_on_floor():
 		altura_maxima_caida = global_position.y
-
 	elif not estaba_en_suelo and not is_on_floor():
-		altura_maxima_caida = maxf(
-			altura_maxima_caida,
-			global_position.y
-		)
-
+		altura_maxima_caida = maxf(altura_maxima_caida, global_position.y)
 	elif not estaba_en_suelo and is_on_floor():
 		var altura_caida := altura_maxima_caida - global_position.y
 
-		_iniciar_shake_caida(
-			altura_caida,
-			picada_activa
-		)
+		_iniciar_shake_caida(altura_caida, picada_activa)
 
-		# Reducir el deslizamiento horizontal al aterrizar.
 		velocity.x *= multiplicador_velocidad_aterrizaje
 		velocity.z *= multiplicador_velocidad_aterrizaje
 

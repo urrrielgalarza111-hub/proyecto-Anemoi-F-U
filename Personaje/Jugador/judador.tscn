@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://osye0mseo6w2"]
 
-[ext_resource type="Script" uid="uid://clua6kf5cdysy" path="res://judador.gd" id="1_u68oo"]
+[ext_resource type="Script" uid="uid://clua6kf5cdysy" path="res://Scripts/scrips del jugador/judador.gd" id="1_imegx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u68oo"]
 
 [node name="judador" type="CharacterBody3D" unique_id=1380430270]
-script = ExtResource("1_u68oo")
+script = ExtResource("1_imegx")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=563488351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

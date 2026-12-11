@@ -1,25 +1,25 @@
 [gd_scene format=3 uid="uid://bwk24pdvuf8ux"]
 
-[ext_resource type="Texture2D" uid="uid://dm2karnp880av" path="res://texture_13.png" id="1_hd237"]
-[ext_resource type="Texture2D" uid="uid://b8vlqhf7r51cg" path="res://texture_07.png" id="1_rnrx8"]
-[ext_resource type="PackedScene" uid="uid://osye0mseo6w2" path="res://judador.tscn" id="1_wcbw0"]
-[ext_resource type="Texture2D" uid="uid://blv5sq6134lyp" path="res://texture_12.png" id="2_5twqj"]
-[ext_resource type="Shader" uid="uid://f456f7kx33i4" path="res://lineas_dash.gdshader" id="3_jet0j"]
-[ext_resource type="Script" uid="uid://bgang5ygp4vj8" path="res://efecto_dash.gd" id="3_rnrx8"]
-[ext_resource type="PackedScene" uid="uid://vdw1m26e4q1i" path="res://Maniqui.tscn" id="7_abrak"]
+[ext_resource type="Texture2D" uid="uid://dm2karnp880av" path="res://Mapas/texturas de mapa/texture_13.png" id="1_2oup5"]
+[ext_resource type="Texture2D" uid="uid://blv5sq6134lyp" path="res://Mapas/texturas de mapa/texture_12.png" id="2_dn5ht"]
+[ext_resource type="Texture2D" uid="uid://b8vlqhf7r51cg" path="res://Mapas/texturas de mapa/texture_07.png" id="3_grshm"]
+[ext_resource type="PackedScene" uid="uid://osye0mseo6w2" path="res://Personaje/Jugador/judador.tscn" id="4_vfjhp"]
+[ext_resource type="PackedScene" uid="uid://vdw1m26e4q1i" path="res://Personaje/enemigos/Maniqui.tscn" id="5_qmix6"]
+[ext_resource type="Script" uid="uid://bgang5ygp4vj8" path="res://Scripts/scrips del jugador/efecto_dash.gd" id="6_4n21m"]
+[ext_resource type="Shader" uid="uid://f456f7kx33i4" path="res://Scripts/scrips del jugador/lineas_dash.gdshader" id="7_tkkrk"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mvlbn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5twqj"]
-albedo_texture = ExtResource("1_hd237")
+albedo_texture = ExtResource("1_2oup5")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gc7ki"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_abrak"]
-albedo_texture = ExtResource("2_5twqj")
+albedo_texture = ExtResource("2_dn5ht")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hd237"]
-albedo_texture = ExtResource("1_rnrx8")
+albedo_texture = ExtResource("3_grshm")
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_57qmd"]
 
@@ -36,7 +36,7 @@ sky = SubResource("Sky_yf5fn")
 noise = SubResource("FastNoiseLite_jet0j")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yf5fn"]
-shader = ExtResource("3_jet0j")
+shader = ExtResource("7_tkkrk")
 shader_parameter/noise = SubResource("NoiseTexture2D_rnrx8")
 shader_parameter/line_count = 8.0
 shader_parameter/distortion_power = 0.034
@@ -89,9 +89,9 @@ use_collision = true
 size = Vector3(18.608368, 0.20706248, 27.465813)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1123542485]
-transform = Transform3D(1, 0, 0, 0, 1.6869204, 0, 0, 0, 2.1060162, -0.49804688, 7.1136236, 0.17301896)
+transform = Transform3D(1, 0, 0, 0, 1.6869204, 0, 0, 0, 2.1060162, -3.996338, 7.1136236, 0.17301896)
 use_collision = true
-size = Vector3(1.9960938, 0.1497345, 3.9215088)
+size = Vector3(8.992676, 0.1497345, 3.9215088)
 material = SubResource("StandardMaterial3D_hd237")
 
 [node name="CSGBox3D7" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1565821371]
@@ -130,10 +130,10 @@ use_collision = true
 size = Vector3(9.668463, 4.9367905, 0.60131836)
 material = SubResource("StandardMaterial3D_hd237")
 
-[node name="judador" parent="SubViewportContainer/SubViewport" unique_id=1380430270 instance=ExtResource("1_wcbw0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5550804, -0.41785312, -13.206016)
+[node name="judador" parent="SubViewportContainer/SubViewport" unique_id=1380430270 instance=ExtResource("4_vfjhp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.589451, 10.895867, 2.2196436)
 
-[node name="Maniqui" parent="SubViewportContainer/SubViewport" unique_id=214127276 node_paths=PackedStringArray("jugador") instance=ExtResource("7_abrak")]
+[node name="Maniqui" parent="SubViewportContainer/SubViewport" unique_id=214127276 node_paths=PackedStringArray("jugador") instance=ExtResource("5_qmix6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.899658, 0.5901489, 39.864746)
 jugador = NodePath("../judador")
 
@@ -145,7 +145,7 @@ transform = Transform3D(1, 0, 0, 0, 0.6113949, 0.7913257, 0, -0.7913257, 0.61139
 shadow_enabled = true
 
 [node name="efecto dash" type="CanvasLayer" parent="SubViewportContainer/SubViewport" unique_id=962632415 node_paths=PackedStringArray("speed_effect_color_rect")]
-script = ExtResource("3_rnrx8")
+script = ExtResource("6_4n21m")
 speed_effect_color_rect = NodePath("ColorRect")
 
 [node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/efecto dash" unique_id=1823893630]
